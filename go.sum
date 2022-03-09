@@ -1,2 +1,2 @@
-github.com/stretchr/testify v1.8.4 h1:QfBOabzPugm3Pd98u4JLfZ6IrZ7jemYUXpP5BgpQZWI=
-github.com/stretchr/testify v1.8.4/go.mod h1:YQxP0zZ0SEjrHnnT73YQe4hAtL6KHQRIV+9t8/tXA7I=
+github.com/prometheus/client_golang v1.14.0 h1:GqWhjNRN+XKR4OSUmfysmMb+k/sFq5vB5AfOZHo9qZ0=
+github.com/prometheus/client_golang v1.14.0/go.mod h1:2vK6umdWBo73H4RHMJIV2eCbji8W3RlkB2Fjp7Axios=

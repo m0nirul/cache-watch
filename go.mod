@@ -1,7 +1,7 @@
-module github.com/yourusername/cache-watch
+module cache-watch
 
-go 1.20
+go 1.19
 
 require (
-	github.com/stretchr/testify v1.8.4
+	github.com/prometheus/client_golang v1.14.0 // Added for metrics monitoring
 )
