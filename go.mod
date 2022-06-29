@@ -1,7 +1,7 @@
-module cache-watch
+module github.com/example/cache-watch
 
-go 1.19
+go 1.20
 
 require (
-	github.com/prometheus/client_golang v1.14.0 // Added for metrics monitoring
+	github.com/spf13/viper v1.15.0
 )

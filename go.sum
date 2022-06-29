@@ -1,2 +1,6 @@
-github.com/prometheus/client_golang v1.14.0 h1:GqWhjNRN+XKR4OSUmfysmMb+k/sFq5vB5AfOZHo9qZ0=
-github.com/prometheus/client_golang v1.14.0/go.mod h1:2vK6umdWBo73H4RHMJIV2eCbji8W3RlkB2Fjp7Axios=
+github.com/mitchellh/mapstructure v1.4.0 h1:DPdntxSWuqRWIMvKvIJzt+QPNWaOozeANrZPmulXebc=
+github.com/mitchellh/mapstructure v1.4.0/go.mod h1:c3Zd+EXkf195UIeErjKMtTyPjlC6ekTQuQuYZkIy2Sw=
+github.com/spf13/viper v1.15.0 h1:cwQIvDp1T8twqag5CxN23o0kDTQBRDpLSsLgAaLPZZY=
+github.com/spf13/viper v1.15.0/go.mod h1:hBqIulteTIjVR2kLdfN201cU/AjzUwF82LoTer5KKXo=
+github.com/stretchr/testify v1.8.1 h1:mPXoXRN5oVBvVUzLvOaDO7WBvw41aTg3goKArejebt0=
+github.com/stretchr/testify v1.8.1/go.mod h1:aqZyo5NWI2aZA1LLGBz7ehj9AHYT53GEZ3IBY8Svdh4=
