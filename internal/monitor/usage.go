@@ -1,41 +1,47 @@
 package monitor
 
 import (
+	"fmt"
 	"sync"
 )
 
-type CacheUsage struct {
-	mutex       sync.Mutex
-	hitCount    int
-	missCount   int
-	purgeCount  int
+type UsageMonitor struct {
+	cache   Cache
+	mu      sync.Mutex
+	enabled bool
 }
 
-func NewCacheUsage() *CacheUsage {
-	return &CacheUsage{}
+type Cache interface {
+	GetUsage() (int, error)
 }
 
-func (u *CacheUsage) IncrementHit() {
-	u.mutex.Lock()
-	defer u.mutex.Unlock()
-	u.hitCount++
+func NewUsageMonitor(c Cache) (*UsageMonitor, error) {
+	if c == nil {
+		return nil, fmt.Errorf("cache reference cannot be nil")
+	}
+	return &UsageMonitor{
+		cache:   c,
+		enabled: true,
+	}, nil
 }
 
-func (u *CacheUsage) IncrementMiss() {
-	u.mutex.Lock()
-	defer u.mutex.Unlock()
-	u.missCount++
-}
+func (m *UsageMonitor) TrackUsage() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 
-func (u *CacheUsage) IncrementPurge() {
-	u.mutex.Lock()
-	defer u.mutex.Unlock()
-	u.purgeCount++
-}
+	if !m.enabled {
+		return fmt.Errorf("usage monitoring is disabled")
+	}
 
-func (u *CacheUsage) GetUsageStats() (int, int, int) {
-	u.mutex.Lock()
-	defer u.mutex.Unlock()
+	if m.cache == nil {
+		return fmt.Errorf("cache reference is nil")
+	}
 
-	return u.hitCount, u.missCount, u.purgeCount
+	usage, err := m.cache.GetUsage()
+	if err != nil {
+		return fmt.Errorf("error retrieving cache usage: %w", err)
+	}
+
+	fmt.Printf("Current cache usage: %d\n", usage)
+	return nil
 }
