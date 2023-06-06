@@ -1,47 +1,45 @@
 package monitor
 
 import (
-	"fmt"
 	"sync"
+	"time"
 )
 
-type UsageMonitor struct {
-	cache   Cache
-	mu      sync.Mutex
-	enabled bool
+type UsageTracker struct {
+	mutex      sync.RWMutex
+	cacheStats map[string]int
+	lastUpdate time.Time
 }
 
-type Cache interface {
-	GetUsage() (int, error)
+func NewUsageTracker() *UsageTracker {
+	return &UsageTracker{
+		cacheStats: make(map[string]int),
+		lastUpdate: time.Now(),
+	}
 }
 
-func NewUsageMonitor(c Cache) (*UsageMonitor, error) {
-	if c == nil {
-		return nil, fmt.Errorf("cache reference cannot be nil")
+func (u *UsageTracker) RecordUsage(cacheName string, usage int) {
+	u.mutex.Lock()
+	defer u.mutex.Unlock()
+
+	if _, exists := u.cacheStats[cacheName]; !exists {
+		u.cacheStats[cacheName] = 0
 	}
-	return &UsageMonitor{
-		cache:   c,
-		enabled: true,
-	}, nil
+
+	u.cacheStats[cacheName] += usage
+	u.lastUpdate = time.Now()
 }
 
-func (m *UsageMonitor) TrackUsage() error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+func (u *UsageTracker) GetUsage(cacheName string) (int, bool) {
+	u.mutex.RLock()
+	defer u.mutex.RUnlock()
 
-	if !m.enabled {
-		return fmt.Errorf("usage monitoring is disabled")
-	}
+	usage, exists := u.cacheStats[cacheName]
+	return usage, exists
+}
 
-	if m.cache == nil {
-		return fmt.Errorf("cache reference is nil")
-	}
-
-	usage, err := m.cache.GetUsage()
-	if err != nil {
-		return fmt.Errorf("error retrieving cache usage: %w", err)
-	}
-
-	fmt.Printf("Current cache usage: %d\n", usage)
-	return nil
+func (u *UsageTracker) LastUpdate() time.Time {
+	u.mutex.RLock()
+	defer u.mutex.RUnlock()
+	return u.lastUpdate
 }
