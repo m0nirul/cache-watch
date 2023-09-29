@@ -2,32 +2,23 @@ package cache
 
 import (
 	"sync"
-	"cache-watch/internal/monitor"
 )
 
 type Cache struct {
-	data    map[string]interface{}
-	mutex   sync.Mutex
-	monitor *monitor.CacheUsage
+	data map[string]interface{}
+	mutex sync.RWMutex
 }
 
 func NewCache() *Cache {
 	return &Cache{
-		data:    make(map[string]interface{}),
-		monitor: monitor.NewCacheUsage(),
+		data: make(map[string]interface{}),
 	}
 }
 
 func (c *Cache) Get(key string) (interface{}, bool) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-
+	c.mutex.RLock()
+	defer c.mutex.RUnlock()
 	value, exists := c.data[key]
-	if exists {
-		c.monitor.IncrementHit()
-	} else {
-		c.monitor.IncrementMiss()
-	}
 	return value, exists
 }
 
@@ -37,13 +28,15 @@ func (c *Cache) Set(key string, value interface{}) {
 	c.data[key] = value
 }
 
-func (c *Cache) Purge() {
+func (c *Cache) Delete(key string) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
-	c.data = make(map[string]interface{})
-	c.monitor.IncrementPurge()
+	delete(c.data, key)
 }
 
-func (c *Cache) Stats() (int, int, int) {
-	return c.monitor.GetUsageStats()
+func (c *Cache) HasKey(key string) bool {
+	c.mutex.RLock()
+	defer c.mutex.RUnlock()
+	_, exists := c.data[key]
+	return exists
 }
