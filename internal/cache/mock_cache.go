@@ -1,29 +1,28 @@
 package cache
 
 type MockCache struct {
-	name  string
-	size  int
-	usage int
+	data map[string]interface{}
 }
 
-func NewMockCache(name string, size int) *MockCache {
+func NewMockCache() *MockCache {
 	return &MockCache{
-		name:  name,
-		size:  size,
-		usage: 0,
+		data: make(map[string]interface{}),
 	}
 }
 
-func (m *MockCache) Use(amount int) {
-	if amount > 0 {
-		m.usage += amount
-	}
+func (m *MockCache) Get(key string) (interface{}, bool) {
+	value, exists := m.data[key]
+	return value, exists
 }
 
-func (m *MockCache) Usage() int {
-	return m.usage
+func (m *MockCache) Set(key string, value interface{}) {
+	m.data[key] = value
 }
 
-func (m *MockCache) Name() string {
-	return m.name
+func (m *MockCache) Delete(key string) {
+	delete(m.data, key)
+}
+
+func (m *MockCache) Reset() {
+	m.data = make(map[string]interface{})
 }
