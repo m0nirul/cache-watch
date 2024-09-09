@@ -1,65 +1,65 @@
 package cache
 
 import (
-	"errors"
 	"sync"
+	"time"
 )
 
+type Item struct {
+	Value      interface{}
+	Expiration int64
+}
+
+func (item *Item) Expired() bool {
+	if item.Expiration == 0 {
+		return false
+	}
+	return time.Now().UnixNano() > item.Expiration
+}
+
 type Cache struct {
-	data      map[string]interface{}
-	capacity  int
-	lock      sync.Mutex
+	items map[string]*Item
+	mu    sync.RWMutex
 }
 
-func NewCache(capacity int) *Cache {
+func NewCache() *Cache {
 	return &Cache{
-		data:     make(map[string]interface{}),
-		capacity: capacity,
+		items: make(map[string]*Item),
 	}
 }
 
-func (c *Cache) Add(key string, value interface{}) error {
-	c.lock.Lock()
-	defer c.lock.Unlock()
+// Set adds an item to the cache
+func (c *Cache) Set(key string, value interface{}, duration time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 
-	if len(c.data) >= c.capacity {
-		return errors.New("cache is full, cannot add new item")
+	expiration := time.Now().Add(duration).UnixNano()
+	if duration == 0 {
+		expiration = 0
 	}
 
-	c.data[key] = value
-	return nil
-}
-
-func (c *Cache) Get(key string) (interface{}, error) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-
-	if value, found := c.data[key]; found {
-		return value, nil
-	}
-	return nil, errors.New("item not found in cache")
-}
-
-func (c *Cache) Purge() {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-
-	for key := range c.data {
-		delete(c.data, key)
+	c.items[key] = &Item{
+		Value:      value,
+		Expiration: expiration,
 	}
 }
 
-// Fix: Correct handling of purge logic to avoid potential race conditions.
-func (c *Cache) SafePurge() error {
-	c.lock.Lock()
-	defer c.lock.Unlock()
+// Get retrieves an item from the cache, optimizing lock usage
+func (c *Cache) Get(key string) (interface{}, bool) {
+	c.mu.RLock()
+	item, found := c.items[key]
+	c.mu.RUnlock()
 
-	if c.data == nil {
-		return errors.New("cannot purge cache, internal data structure is nil")
+	if !found {
+		return nil, false
 	}
 
-	for key := range c.data {
-		delete(c.data, key)
+	if item.Expired() {
+		c.mu.Lock()
+		delete(c.items, key)
+		c.mu.Unlock()
+		return nil, false
 	}
-	return nil
+
+	return item.Value, true
 }
