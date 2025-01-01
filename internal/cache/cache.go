@@ -2,64 +2,52 @@ package cache
 
 import (
 	"sync"
-	"time"
 )
 
-type Item struct {
-	Value      interface{}
-	Expiration int64
-}
-
-func (item *Item) Expired() bool {
-	if item.Expiration == 0 {
-		return false
-	}
-	return time.Now().UnixNano() > item.Expiration
-}
-
 type Cache struct {
-	items map[string]*Item
-	mu    sync.RWMutex
+	data  map[string]interface{}
+	mutex sync.RWMutex
 }
 
+// NewCache initializes an empty cache
 func NewCache() *Cache {
 	return &Cache{
-		items: make(map[string]*Item),
+		data: make(map[string]interface{}),
 	}
 }
 
-// Set adds an item to the cache
-func (c *Cache) Set(key string, value interface{}, duration time.Duration) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	expiration := time.Now().Add(duration).UnixNano()
-	if duration == 0 {
-		expiration = 0
-	}
-
-	c.items[key] = &Item{
-		Value:      value,
-		Expiration: expiration,
-	}
-}
-
-// Get retrieves an item from the cache, optimizing lock usage
+// Get retrieves an item from the cache
 func (c *Cache) Get(key string) (interface{}, bool) {
-	c.mu.RLock()
-	item, found := c.items[key]
-	c.mu.RUnlock()
+	c.mutex.RLock()
+	defer c.mutex.RUnlock()
+	item, exists := c.data[key]
+	return item, exists
+}
 
-	if !found {
-		return nil, false
-	}
+// Set stores an item in the cache
+func (c *Cache) Set(key string, value interface{}) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	c.data[key] = value
+}
 
-	if item.Expired() {
-		c.mu.Lock()
-		delete(c.items, key)
-		c.mu.Unlock()
-		return nil, false
-	}
+// Delete removes an item from the cache
+func (c *Cache) Delete(key string) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	delete(c.data, key)
+}
 
-	return item.Value, true
+// Count returns the total number of items in the cache
+func (c *Cache) Count() int {
+	c.mutex.RLock()
+	defer c.mutex.RUnlock()
+	return len(c.data)
+}
+
+// Clear resets the cache
+func (c *Cache) Clear() {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	c.data = make(map[string]interface{})
 }
