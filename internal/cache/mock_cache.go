@@ -1,24 +1,30 @@
 package cache
 
+// MockCache provides a mock implementation of the Cache.
 type MockCache struct {
-	Items map[string]interface{}
+	Data map[string]interface{}
 }
 
 func NewMockCache() *MockCache {
 	return &MockCache{
-		Items: make(map[string]interface{}),
+		Data: make(map[string]interface{}),
 	}
 }
 
-func (m *MockCache) GetItem(key string) (interface{}, bool) {
-	value, exists := m.Items[key]
+func (mc *MockCache) Set(key string, value interface{}) {
+	mc.Data[key] = value
+}
+
+func (mc *MockCache) Get(key string) (interface{}, bool) {
+	value, exists := mc.Data[key]
 	return value, exists
 }
 
-func (m *MockCache) SetItem(key string, value interface{}) {
-	m.Items[key] = value
+func (mc *MockCache) Delete(key string) {
+	delete(mc.Data, key)
 }
 
-func (m *MockCache) Clear() {
-	m.Items = make(map[string]interface{})
+// Reset clears all mock data.
+func (mc *MockCache) Reset() {
+	mc.Data = make(map[string]interface{})
 }

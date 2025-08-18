@@ -5,19 +5,22 @@ import (
 )
 
 type Cache struct {
-	data        map[string]interface{}
-	mutex       sync.RWMutex
-	evictionPolicy string // Defines the policy for cache eviction
+	data   map[string]interface{}
+	mutex  sync.RWMutex
 }
 
-func NewCache(evictionPolicy string) *Cache {
+func NewCache() *Cache {
 	return &Cache{
 		data: make(map[string]interface{}),
-		evictionPolicy: evictionPolicy,
 	}
 }
 
-// Get retrieves an item from the cache by its key.
+func (c *Cache) Set(key string, value interface{}) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	c.data[key] = value
+}
+
 func (c *Cache) Get(key string) (interface{}, bool) {
 	c.mutex.RLock()
 	defer c.mutex.RUnlock()
@@ -25,25 +28,15 @@ func (c *Cache) Get(key string) (interface{}, bool) {
 	return value, exists
 }
 
-// Set adds an item to the cache. If the key already exists, it updates the value.
-func (c *Cache) Set(key string, value interface{}) {
+func (c *Cache) Delete(key string) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
-	c.data[key] = value
+	delete(c.data, key)
 }
 
-// Purge removes all items from the cache.
-func (c *Cache) Purge() {
+// Reset clears all entries in the cache.
+func (c *Cache) Reset() {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	c.data = make(map[string]interface{})
-}
-
-// ApplyEvictionPolicy triggers the eviction process based on the set policy.
-func (c *Cache) ApplyEvictionPolicy() {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-	if c.evictionPolicy == "lru" {
-		// Simulated LRU eviction logic placeholder - to be implemented.
-	}
 }
