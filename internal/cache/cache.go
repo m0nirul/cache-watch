@@ -1,42 +1,29 @@
 package cache
 
-import (
-	"sync"
-)
-
+// Cache handles in-app data storage and retrieval.
 type Cache struct {
-	data   map[string]interface{}
-	mutex  sync.RWMutex
+	data map[string]interface{}
 }
 
+// NewCache creates a new Cache instance.
 func NewCache() *Cache {
 	return &Cache{
 		data: make(map[string]interface{}),
 	}
 }
 
+// Set stores a value in the cache.
 func (c *Cache) Set(key string, value interface{}) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
 	c.data[key] = value
 }
 
+// Get retrieves a value from the cache.
 func (c *Cache) Get(key string) (interface{}, bool) {
-	c.mutex.RLock()
-	defer c.mutex.RUnlock()
 	value, exists := c.data[key]
 	return value, exists
 }
 
+// Delete removes a value from the cache.
 func (c *Cache) Delete(key string) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
 	delete(c.data, key)
-}
-
-// Reset clears all entries in the cache.
-func (c *Cache) Reset() {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-	c.data = make(map[string]interface{})
 }
